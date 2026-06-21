@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蠟筆小新睡衣打工計數器 💰🛌 2026 HK</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap');
+        
+        body {
+            font-family: "Comic Neue", "Noto Sans TC", sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #a5d6ff 0%, #fff176 50%, #ff9e80 100%);
+            color: #333;
+            background-attachment: fixed;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://i.imgur.com/0zKzZ0Z.png') repeat;
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .container {
+            max-width: 1250px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.97);
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+            overflow: hidden;
+            border: 12px solid #2196f3;
+        }
+        header {
+            background: linear-gradient(to right, #f44336, #ff9800, #f44336);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        h1 {
+            margin: 0;
+            font-size: 2.5em;
+            text-shadow: 4px 4px 0 #000;
+        }
+        .shinchan-pajama {
+            position: absolute;
+            top: -25px;
+            right: 40px;
+            font-size: 4.8em;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        .controls {
+            padding: 18px 25px;
+            background: #fff176;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            border-bottom: 8px solid #2196f3;
+        }
+        .calendar {
+            padding: 20px;
+            background: #fff9c4;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border: 8px solid #ff5722;
+        }
+        th {
+            background: #f44336;
+            color: white;
+            font-size: 1.25em;
+            padding: 12px;
+            border: 3px solid #ffeb3b;
+        }
+        td {
+            border: 3px solid #ffeb3b;
+            padding: 8px;
+            text-align: center;
+            vertical-align: top;
+            height: 168px;
+            position: relative;
+            width: 14.28%;
+        }
+        .day-number {
+            font-weight: bold;
+            font-size: 1.55em;
+            color: #d32f2f;
+            margin-bottom: 6px;
+        }
+        .holiday {
+            color: #d32f2f;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin: 2px 0;
+        }
+        .lunar {
+            color: #1565c0;
+            font-size: 0.78em;
+        }
+        .time-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .time-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.9em;
+        }
+        input[type="time"] {
+            padding: 5px 8px;
+            border: 3px solid #ff9800;
+            border-radius: 10px;
+            font-size: 1em;
+            width: 85px;
+        }
+        .hours-result {
+            margin-top: 8px;
+            font-weight: bold;
+            color: #2e7d32;
+            font-size: 1.15em;
+            min-height: 22px;
+        }
+        .day-worked {
+            background: #c8e6c9 !important;
+        }
+        .today {
+            background: #fff176 !important;
+            border: 5px solid #f44336 !important;
+            box-shadow: 0 0 15px #ff9800;
+        }
+        .summary {
+            padding: 25px;
+            background: linear-gradient(#fff176, #ffeb3b);
+            border-top: 10px solid #2196f3;
+            display: flex;
+            gap: 50px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .summary-item {
+            text-align: center;
+            background: white;
+            padding: 18px 40px;
+            border-radius: 25px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .summary-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #f44336;
+        }
+        button {
+            padding: 12px 24px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.05em;
+            font-weight: bold;
+            box-shadow: 0 6px 0 #d32f2f;
+        }
+        button:hover { background: #ff5722; transform: translateY(-3px); }
+        .nav-btn { background: #2196f3; box-shadow: 0 6px 0 #1976d2; }
+        .export-btn { background: #4caf50; box-shadow: 0 6px 0 #388e3c; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <span class="shinchan-pajama">🛌</span>
+            <h1>🟡 蠟筆小新睡衣打工計數器 2026 HK 🟡</h1>
+            <p>已改為香港常見「星期一開始」模式 • 跟本地月曆一致</p>
+        </header>
+
+        <div class="controls">
+            <label>每小時人工：
+                <input type="number" id="hourlyRate" value="60" step="1" style="width: 140px; padding:10px; font-size:1.1em; border-radius:12px; border:4px solid #ff9800;">
+                <span style="font-weight:bold;">元</span>
+            </label>
+            
+            <div>
+                <button onclick="prevMonth()" class="nav-btn">◀ 上個月</button>
+                <span id="monthTitle" style="font-size:1.6em; font-weight:bold; margin:0 30px; color:#d32f2f;"></span>
+                <button onclick="nextMonth()" class="nav-btn">下個月 ▶</button>
+            </div>
+            
+            <button onclick="resetMonth()">🗑️ 清空本月</button>
+            <button onclick="exportData()" class="export-btn">💾 匯出記錄</button>
+            <button onclick="importData()">📥 匯入記錄</button>
+        </div>
+
+        <div class="calendar">
+            <table id="calendarTable">
+                <thead>
+                    <tr>
+                        <th>星期一</th>
+                        <th>星期二</th>
+                        <th>星期三</th>
+                        <th>星期四</th>
+                        <th>星期五</th>
+                        <th>星期六</th>
+                        <th>星期日</th>
+                    </tr>
+                </thead>
+                <tbody id="calendarBody"></tbody>
+            </table>
+        </div>
+
+        <div class="summary">
+            <div class="summary-item">
+                <div>總工作時數</div>
+                <div id="totalHours" class="summary-value">0 小時</div>
+            </div>
+            <div class="summary-item">
+                <div>總人工收入</div>
+                <div id="totalPay" class="summary-value">$0</div>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="importFile" accept=".json" style="display:none;">
+
+    <script>
+        let currentYear = 2026;
+        let currentMonth = 5; // 6月
+        let workData = {}; 
+
+        const hkHolidays = {
+            "2026-01-01": "元旦", "2026-02-17": "農曆新年", "2026-02-18": "農曆新年", "2026-02-19": "農曆新年",
+            "2026-04-03": "耶穌受難日", "2026-04-05": "清明節", "2026-05-01": "勞動節",
+            "2026-05-24": "佛誕", "2026-06-19": "端午節", "2026-07-01": "特區成立日",
+            "2026-09-26": "中秋節翌日", "2026-10-01": "國慶日", "2026-10-18": "重陽節",
+            "2026-12-25": "聖誕節", "2026-12-26": "聖誕後"
+        };
+
+        const lunarFestivals = {
+            "2026-03-03": "元宵節", "2026-08-19": "七夕", "2026-08-27": "中元節",
+            "2026-09-25": "中秋節", "2026-12-21": "冬至"
+        };
+
+        function loadData() {
+            const saved = localStorage.getItem('shinchanPajamaWorkData2026');
+            if (saved) workData = JSON.parse(saved);
+        }
+
+        function saveData() {
+            localStorage.setItem('shinchanPajamaWorkData2026', JSON.stringify(workData));
+        }
+
+        function calculateHours(start, end) {
+            if (!start || !end) return 0;
+            let [sh, sm] = start.split(':').map(Number);
+            let [eh, em] = end.split(':').map(Number);
+            let startMin = sh * 60 + sm;
+            let endMin = eh * 60 + em;
+            let diff = endMin - startMin;
+            if (diff < 0) diff += 24 * 60;
+            return Math.round((diff / 60) * 10) / 10;
+        }
+
+        function renderCalendar() {
+            document.getElementById('monthTitle').textContent = `${currentYear}年 ${currentMonth + 1}月`;
+
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay(); // 0=Sunday, 1=Monday...
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            const tbody = document.getElementById('calendarBody');
+            tbody.innerHTML = '';
+
+            let date = 1;
+            let row = document.createElement('tr');
+
+            // 星期一開始：把星期日 (0) 移到最後
+            let startOffset = (firstDay === 0) ? 6 : firstDay - 1;
+
+            // 空白格
+            for (let i = 0; i < startOffset; i++) {
+                row.appendChild(document.createElement('td'));
+            }
+
+            const today = new Date();
+            const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+            while (date <= daysInMonth) {
+                if (row.children.length === 7) {
+                    tbody.appendChild(row);
+                    row = document.createElement('tr');
+                }
+
+                const cell = document.createElement('td');
+                const dateStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(date).padStart(2,'0')}`;
+                
+                const data = workData[dateStr] || {start: '', end: '', hours: 0};
+                let className = data.hours > 0 ? 'day-worked' : '';
+                if (dateStr === todayStr) className += (className ? ' ' : '') + 'today';
+
+                let holidayHTML = '';
+                if (hkHolidays[dateStr]) holidayHTML += `<div class="holiday">${hkHolidays[dateStr]}</div>`;
+                if (lunarFestivals[dateStr]) holidayHTML += `<div class="lunar">${lunarFestivals[dateStr]}</div>`;
+
+                cell.innerHTML = `
+                    <span class="day-number">${date}</span>
+                    ${holidayHTML}
+                    <div class="time-inputs">
+                        <div class="time-row">開始 <input type="time" value="${data.start}" onchange="updateTime('${dateStr}', 'start', this.value)"></div>
+                        <div class="time-row">結束 <input type="time" value="${data.end}" onchange="updateTime('${dateStr}', 'end', this.value)"></div>
+                    </div>
+                    <div class="hours-result" id="hours-${dateStr}">
+                        ${data.hours > 0 ? data.hours.toFixed(1) + ' 小時' : '未填'}
+                    </div>
+                `;
+                
+                if (className) cell.className = className;
+                row.appendChild(cell);
+                date++;
+            }
+
+            while (row.children.length < 7) row.appendChild(document.createElement('td'));
+            tbody.appendChild(row);
+
+            calculateSummary();
+        }
+
+        window.updateTime = function(dateStr, type, value) {
+            if (!workData[dateStr]) workData[dateStr] = {start: '', end: '', hours: 0};
+            workData[dateStr][type] = value;
+            const hours = calculateHours(workData[dateStr].start, workData[dateStr].end);
+            workData[dateStr].hours = hours;
+            
+            const hoursEl = document.getElementById(`hours-${dateStr}`);
+            if (hoursEl) hoursEl.textContent = hours > 0 ? hours.toFixed(1) + ' 小時' : '未填';
+            
+            saveData();
+            calculateSummary();
+        }
+
+        function calculateSummary() {
+            let totalHours = 0;
+            const monthStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-`;
+            Object.keys(workData).forEach(key => {
+                if (key.startsWith(monthStr) && workData[key].hours) totalHours += workData[key].hours;
+            });
+
+            const rate = parseFloat(document.getElementById('hourlyRate').value) || 0;
+            document.getElementById('totalHours').textContent = totalHours.toFixed(1) + ' 小時';
+            document.getElementById('totalPay').textContent = '$' + (totalHours * rate).toFixed(0);
+        }
+
+        function prevMonth() { currentMonth = (currentMonth - 1 + 12) % 12; renderCalendar(); }
+        function nextMonth() { currentMonth = (currentMonth + 1) % 12; renderCalendar(); }
+
+        function resetMonth() {
+            if (confirm('確定清空這個月記錄？')) {
+                const prefix = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-`;
+                Object.keys(workData).forEach(k => { if (k.startsWith(prefix)) delete workData[k]; });
+                saveData();
+                renderCalendar();
+            }
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(workData, null, 2);
+            const blob = new Blob([dataStr], {type: 'application/json'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `小新打工記錄_2026.json`;
+            a.click();
+        }
+
+        function importData() { document.getElementById('importFile').click(); }
+
+        document.getElementById('importFile').addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    workData = JSON.parse(ev.target.result);
+                    saveData();
+                    renderCalendar();
+                    alert('✅ 匯入成功！');
+                } catch { alert('匯入失敗'); }
+            };
+            reader.readAsText(file);
+        });
+
+        document.getElementById('hourlyRate').addEventListener('input', calculateSummary);
+
+        // 初始化
+        loadData();
+        renderCalendar();
+    </script>
+</body>
+</html>
